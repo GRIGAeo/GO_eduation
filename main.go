@@ -53,7 +53,7 @@ func main() {
 		if numberOfSeconds > 3_600 {
 			numberOfSeconds = 3_600
 		}
-		timer := time.Duration(numberOfSeconds)*time.Second
+		timer := time.Duration(numberOfSeconds) * time.Second
 		ctx, cancel := context.WithTimeout(r.Context(), timer)
 		defer cancel()
 

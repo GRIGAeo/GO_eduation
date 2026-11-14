@@ -22,7 +22,7 @@ func findLastID(ctx context.Context) (Movie, error) {
 
 func searchUpperBounds(ctx context.Context, upperBound int, client *http.Client) (int, error) {
 	_, err := fetchMovie(ctx, upperBound, client)
-	if upperBound == 1 && err != nil{
+	if upperBound == 1 && err != nil {
 		return 0, err
 	}
 	if err != nil && !errors.Is(err, ErrorNotFound) {
