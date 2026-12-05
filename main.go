@@ -23,6 +23,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /load-movies", h.LoadMovies)
 	mux.HandleFunc("GET /last-movie", h.LastID)
+	mux.Handle("GET /swagger/", httpapi.SwaggerHandler())
 
 	grpcSrv := grpc.NewServer()
 	moviev1.RegisterMoviesServiceServer(grpcSrv, grpcapi.NewServer(svc))
