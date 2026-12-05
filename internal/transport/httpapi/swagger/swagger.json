@@ -1,0 +1,144 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Movie API",
+    "description": "HTTP API over the external movie stand.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/load-movies": {
+      "get": {
+        "summary": "Load movies in range [from; to]",
+        "description": "Loads movies from the external stand in the inclusive range [from; to]. Order of movies in the response is not guaranteed. If the range goes beyond the catalog, X-First-Not-Found-ID points to the first missing id. If some movies fail to load, they are reported in X-Partial-Errors and the status is 206.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All movies in the range loaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Movie" }
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial content: some movies failed to load",
+            "headers": {
+              "X-Partial-Errors": {
+                "description": "id:code pairs, e.g. 3:upstream,4:timeout",
+                "schema": { "type": "string" }
+              },
+              "X-First-Not-Found-ID": {
+                "description": "First movie id missing from the catalog",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Movie" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid from/to arguments",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/last-movie": {
+      "get": {
+        "summary": "Find the last available movie",
+        "responses": {
+          "200": {
+            "description": "Last movie in the catalog",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Movie" }
+              }
+            }
+          },
+          "404": {
+            "description": "Catalog is empty",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Movie": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "year": { "type": "integer" },
+          "title": { "type": "string" },
+          "director": { "type": "string" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
